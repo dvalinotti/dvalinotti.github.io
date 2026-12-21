@@ -1,39 +1,26 @@
-/**
- * Welcome to your Workbox-powered service worker!
- *
- * You'll need to register this file in your web app and you should
- * disable HTTP caching for this file too.
- * See https://goo.gl/nhQhGp
- *
- * The rest of the code is auto-generated. Please don't update this file
- * directly; instead, make changes to your Workbox build configuration
- * and re-run your build process.
- * See https://goo.gl/2aRDsh
- */
-
-importScripts("https://storage.googleapis.com/workbox-cdn/releases/4.3.1/workbox-sw.js");
-
-importScripts(
-  "/precache-manifest.0183783d11bdb30439b4e040312633e6.js"
-);
-
-self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
-    self.skipWaiting();
-  }
+// Replaces the 2019 site's service worker, at its address, and removes itself. The old one answered every
+// address under this site that has no file extension with the old page, /pk84-site/team included.
+// Keep this file: a browser that has the old worker finds this one the next time it checks.
+self.addEventListener('install', function () {
+  self.skipWaiting();
 });
 
-workbox.core.clientsClaim();
-
-/**
- * The workboxSW.precacheAndRoute() method efficiently caches and responds to
- * requests for URLs in the manifest.
- * See https://goo.gl/S9QRab
- */
-self.__precacheManifest = [].concat(self.__precacheManifest || []);
-workbox.precaching.precacheAndRoute(self.__precacheManifest, {});
-
-workbox.routing.registerNavigationRoute(workbox.precaching.getCacheKeyForURL("/index.html"), {
-  
-  blacklist: [/^\/_/,/\/[^\/]+\.[^\/]+$/],
+self.addEventListener('activate', function (event) {
+  event.waitUntil(
+    caches.keys()
+      .then(function (names) {
+        return Promise.all(names.map(function (name) { return caches.delete(name); }));
+      })
+      .then(function () { return self.registration.unregister(); })
+      .then(function () { return self.clients.matchAll({ type: 'window' }); })
+      .then(function (pages) {
+        // The open pages are the old site's; loading them again gets what is really there. The query makes it a
+        // load: the same address with a # part, a team link's, would only jump within the old page.
+        return Promise.all(pages.map(function (page) {
+          var url = new URL(page.url);
+          url.searchParams.set('fresh', '1');
+          return page.navigate(url.href).catch(function () {});
+        }));
+      })
+  );
 });

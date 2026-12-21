@@ -1,0 +1,15 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["24G8C86FQ2.com.dvalinotti.PK84"],
+        "components": [
+          {
+            "/": "/pk84-site/team*",
+            "comment": "PK84 team links"
+          }
+        ]
+      }
+    ]
+  }
+}
